@@ -119,7 +119,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  </div>
 </div>
 <div id="menu">
-<nav id="rail"><button data-p="" class="on">Лобі</button><button data-p="arsenal">Інвентар</button><button data-p="shop">Кейси</button><button data-p="market">Ринок</button><button data-p="promo">Промокоди</button><button data-p="opts">Опції</button></nav>
+<nav id="rail"><button data-p="" class="on">Лобі</button><button data-p="arsenal">Інвентар</button><button data-p="shop">Кейси</button><button data-p="market">Ринок</button><button data-p="promo">Промокоди</button><button data-p="tasks">Завдання</button><button data-p="opts">Опції</button></nav>
 <div id="left"><h1>РУБІЖ</h1><div class="box"><b id="lvl"></b><div id="xp"><i></i></div></div>
 <div class="box squad"><b>Твій загін</b><p>Бот «Сокіл»: готовий</p><p>Бот «Граніт»: готовий</p><p>Бот «Вітер»: готовий</p></div><p id="stats"></p><p id="drop"></p></div>
 <div id="right"><div class="box" id="cases"></div><h2>Режим</h2><div class="r" id="modes"></div><h2>Складність ботів</h2><div class="r" id="diffs"></div><button id="resume" hidden>Продовжити матч</button><button id="play">Грати</button></div>
@@ -129,6 +129,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <div id="item" hidden><b id="itn"></b><img id="iti" alt=""><div class="r"><button id="wear">Надягнути</button><button id="sell"></button><button id="mbuy"></button><button id="itx">Закрити</button></div></div>
 <div class="page" id="market" hidden><div id="invhead2"><h1>РИНОК</h1><b id="mgold"></b></div><div class="r" id="mfilters"></div><p id="mgot">Торкніться скіна, щоб купити за голду.</p><div id="mgrid"></div></div>
 <div class="page" id="promo" hidden><h1>ПРОМОКОДИ</h1><input id="pcode" placeholder="Введіть промокод" maxlength="20" autocomplete="off" style="flex:none;font:inherit;padding:10px;text-transform:uppercase"><button id="pgo" style="flex:none;padding:10px;background:#2fa84f;color:#fff;border:0">Активувати</button><p id="pmsg"></p></div>
+<div class="page" id="tasks" hidden></div>
 <div class="page" id="opts" hidden><h2>Чутливість: <span id="sv"></span></h2><input type="range" id="sens" min="0.3" max="3" step="0.1"><h2>Кнопки на екрані</h2><div class="r"><button id="layout">Розташування кнопок</button></div><h2>Пора року на карті</h2><div class="r" id="season"></div><h2>Графіка</h2><div class="r" id="gfx"></div><h2>Керування на ПК</h2>
  <p>WASD рух, миша огляд, ЛКМ вогонь, ПКМ приціл, Пробіл стрибок, C присід (під час бігу підкат), Shift тихий крок, R перезарядка, 1–4 зброя (на телефоні на кнопці «Зброя» проведіть ліворуч: ніж, праворуч: пістолет, вниз: основна, ще раз вниз: друга основна), G граната, F димова, T світлова, Y молотов, V огляд скіна, E бомба, Esc меню.</p>
 </div>
@@ -846,7 +847,7 @@ ls.background=new THREE.Color(0x1d3a4f);ls.add(new THREE.HemisphereLight(0xdff0f
 const key=new THREE.DirectionalLight(0xffb766,.8);key.position.set(2,3,-3);ls.add(key);
 lcam.position.set(0,1.3,-3.6);lcam.lookAt(0,1,0);
 function lobby(t){const a=innerWidth/innerHeight;if(lcam.aspect!==a){lcam.aspect=a;lcam.updateProjectionMatrix()}hero.position.set(0,0,0);hero.rotation.y=-.35+Math.sin(t/1800)*.12;ren.render(ls,lcam)}
-for(const b of $("rail").children)b.onclick=()=>{for(const o of $("rail").children)o.classList.toggle("on",o===b);for(const id of ["arsenal","shop","market","promo","opts"])$(id).hidden=b.dataset.p!==id;$("right").hidden=!!b.dataset.p;$("menu").classList.toggle("inv",["arsenal","shop","market","promo"].includes(b.dataset.p));menu()};
+for(const b of $("rail").children)b.onclick=()=>{for(const o of $("rail").children)o.classList.toggle("on",o===b);for(const id of ["arsenal","shop","market","promo","tasks","opts"])$(id).hidden=b.dataset.p!==id;$("right").hidden=!!b.dataset.p;$("menu").classList.toggle("inv",["arsenal","shop","market","promo","tasks"].includes(b.dataset.p));menu()};
 function chips(id,items,cur,set){const el=$(id);el.textContent="";for(const [k,label] of items){const b=document.createElement("button");b.textContent=label;if(k===cur)b.className="on";b.onclick=()=>{set(k);store();menu()};el.append(b)}}
 function menu(){chips("modes",Object.entries(MODES),save.mode,k=>save.mode=k);chips("diffs",DIFF.map((d,i)=>[i,d.n]),save.diff,k=>save.diff=k);
  chips("season",[["Літо","Літо"],["Зима","Зима"]],save.season,k=>{save.season=k;season();ren.shadowMap.needsUpdate=true});
@@ -1247,13 +1248,13 @@ function profile(){const o=screen();el('h1',o,'Твій профіль');el('p',
  f.onchange=()=>{const file=f.files[0];if(!file)return;const u=URL.createObjectURL(file),m=new Image;m.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(m.width,m.height);c.getContext('2d').drawImage(m,(m.width-s)/2,(m.height-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(u);add(c.toDataURL('image/jpeg',.85)).click()};m.onerror=()=>err.textContent='Не вдалося відкрити фото. Обери інше.';m.src=u};
  el('button',o,'Грати',()=>{if(n.value.trim().length<2)return err.textContent='Нік має бути від 2 символів';save.nick=n.value.trim();save.ava=ava;store();paintChip();o.remove()},'display:block;width:100%;background:#ffb02e;color:#111')}
 let AC;const beep=(f,d,v=.12)=>{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)};
-function spin(pool,win){try{AC=AC||new(window.AudioContext||window.webkitAudioContext);AC.resume()}catch(e){}
- const o=screen();el('h1',o,'Відкриваємо кейс');const box=el('div',o);box.className='reel';const tape=el('div',box);tape.className='tape';
- for(let i=0;i<48;i++){const x=i===42?win:pool[Math.random()*pool.length|0];tile(tape,x.img,x.name,x.t)}
+function spin(pool,...wins){try{AC=AC||new(window.AudioContext||window.webkitAudioContext);AC.resume()}catch(e){}
+ const o=screen();el('h1',o,'Відкриваємо кейс');const reels=wins.map(win=>{const box=el('div',o);box.className='reel';if(wins.length>1)box.style.marginBlock='6px';const tape=el('div',box);tape.className='tape';
+  for(let i=0;i<48;i++){const x=i===42?win:pool[Math.random()*pool.length|0];tile(tape,x.img,x.name,x.t)}return{box,tape,win}});
  const res=el('div',o,'',null,'min-height:60px'),ok=el('button',o,'Забрати',()=>o.remove());ok.hidden=true;
- const end=42*136+65-box.clientWidth/2+(Math.random()-.5)*100,t0=performance.now();let last=-1;
- const step=now=>{const p=Math.min(1,(now-t0)/6000),x=end*(1-Math.pow(1-p,4));tape.style.transform=`translateX(${-x}px)`;const k=(x+box.clientWidth/2)/136|0;if(k!==last){last=k;beep(900,.04)}
-  if(p<1)return requestAnimationFrame(step);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35,.2),i*110));tape.children[42].style.outline='3px solid #ffb02e';el('h2',res,'Випало: '+win.name);ok.hidden=false};requestAnimationFrame(step)}
+ const w=reels[0].box.clientWidth;for(const q of reels)q.end=42*136+65-w/2+(Math.random()-.5)*100;const t0=performance.now();let last=-1;
+ const step=now=>{const p=Math.min(1,(now-t0)/6000),e=1-Math.pow(1-p,4);for(const q of reels)q.tape.style.transform=`translateX(${-q.end*e}px)`;const k=(reels[0].end*e+w/2)/136|0;if(k!==last){last=k;beep(900,.04)}
+  if(p<1)return requestAnimationFrame(step);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35,.2),i*110));for(const q of reels){q.tape.children[42].style.outline='3px solid #ffb02e';el('h2',res,'Випало: '+q.win.name)}ok.hidden=false};requestAnimationFrame(step)}
 const item=p=>({img:p[2],name:p[1]+' '+p[0],t:p[3]});
 const wear=([n,w])=>{if(WN.indexOf(w)<11){save.knife=w;save.kskin[w]=n;useKnife(w)}else{save.gskin[w]=n;if(!save.gown.includes(w))save.gown.push(w);equipSkins()}store()};
 function shop2(){const o=screen();el('h1',o,'Кейс «Майстерня»');el('p',o,'Срібло 🥈 '+save.silver+' (нараховується за фраги та матчі)');
@@ -1264,7 +1265,7 @@ function shop2(){const o=screen();el('h1',o,'Кейс «Майстерня»');e
   el('button',c,'Продати 🥈 '+p[3]*30,()=>{save.ph.splice(k,1);save.silver+=p[3]*30;if(!save.ph.includes(i)){if(save.kskin[p[1]]===p[0])delete save.kskin[p[1]];if(save.gskin[p[1]]===p[0])delete save.gskin[p[1]];useKnife(save.knife||'Метелик');equipSkins()}store();paintChip();o.remove();shop2()},'width:100%')});
  el('button',o,'Закрити',()=>o.remove())}
 const uk0=useKnife;useKnife=n=>{uk0(n);const s=save.kskin.Метелик;if(n==='Метелик'&&NS[s]){const m=skinM(s,1);knifeParts[0].forEach(x=>x.material=m)}};useKnife(save.knife||'Метелик');equipSkins();
-const oc=openCase;openCase=k=>{if(!owned(k))return;oc(k);const it=save.items[0],f=s=>({img:gunPic(it.w,s),name:s,t:SK[s][2]});spin(k.skins.map(f),f(it.s))};
+const oc=openCase;openCase=k=>{if(!owned(k))return;const wins=[];for(let n=Math.min(2,owned(k));n>0;n--){oc(k);const it=save.items[0];wins.push({img:gunPic(it.w,it.s),name:it.s,t:SK[it.s][2],w:it.w})}spin(k.skins.map(s=>({img:gunPic(wins[0].w,s),name:s,t:SK[s][2]})),...wins)};
 let lc=save.coins;setInterval(()=>{if(save.coins>lc){save.silver+=save.coins-lc;store()}lc=save.coins;paintChip()},1000);paintChip();if(!save.nick)profile();
 /* оновлення: лобі, гранати, нова зброя, 3D-огляд, наліпки */
 {const hu=pause;pause=()=>{hu();$('hud').hidden=true;$('np').hidden=true;$('scope').style.display='none';$('flashfx').style.opacity=0};
@@ -1580,9 +1581,43 @@ function attackRound(dt,foes,friends){
      for(const k in save)delete save[k];Object.assign(save,JSON.parse(c.data),{uid:u.uid,cloudTs:c.ts});store();location.reload();return}
     save.uid=u.uid;store();ready=true;push()}catch(e){info.textContent="Немає доступу до бази: "+e.code}});
   btn.onclick=()=>{if(auth.currentUser)return push().then(()=>auth.signOut());
-   auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>info.textContent="Вхід не вдався: "+e.code)};
+   auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>info.textContent=({
+    "auth/unauthorized-domain":"Додай домен "+location.hostname+" у Firebase: Authentication → Settings → Authorized domains",
+    "auth/operation-not-allowed":"Увімкни Google у Firebase: Authentication → Sign-in method",
+    "auth/configuration-not-found":"У Firebase ще не ввімкнено Authentication",
+    "auth/popup-blocked":"Браузер заблокував вікно входу. Дозволь спливаючі вікна",
+    "auth/operation-not-supported-in-this-environment":"Відкрий сайт у Chrome, а не з файлу чи в Telegram",
+    "auth/network-request-failed":"Немає інтернету"}[e.code]||"Вхід не вдався")+" ("+e.code+")")};
   setInterval(push,30000);document.addEventListener("visibilitychange",()=>{if(document.hidden)push()});
  }}
+</script>
+<script>
+/* встановлення гри як застосунку */
+{const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.append(l);
+ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+ const b=document.createElement("button");b.textContent="⬇ Завантажити гру";b.style.cssText="flex:none;padding:10px;background:#2fa84f;color:#fff;border:0";document.getElementById("opts").prepend(b);
+ let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
+ b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null}else b.textContent="Меню ⋮ у Chrome → «Додати на головний екран»"};
+ if(matchMedia("(display-mode:fullscreen),(display-mode:standalone)").matches)b.hidden=true}
+</script>
+<script>
+/* щоденна нагорода, завдання, статистика */
+{const page=$("tasks"),st=save.st=save.st||{heads:0,wins:0,matches:0},base=save.base=save.base||{kills:save.kills||0,heads:st.heads,wins:st.wins};
+ const val={kills:()=>save.kills||0,heads:()=>st.heads,wins:()=>st.wins};
+ const TASKS=[["kills","Зроби 10 фрагів",10,"gold",50],["heads","Влуч 5 смертельних пострілів у голову",5,"coins",300],["wins","Виграй 3 матчі",3,"cases",1]];
+ const NAME={gold:"голди",coins:"монет",cases:"кейс"},day=()=>new Date().toLocaleDateString("uk-UA");
+ const add=(tag,text,css)=>{const e=document.createElement(tag);e.textContent=text;e.style.cssText="flex:none;"+(css||"");page.append(e);return e};
+ const give=(r,n)=>{save[r]=(save[r]||0)+n;store();menu();draw()};
+ const btn=(text,ready,fn)=>{const b=add("button",text,"padding:10px;border:0;color:#fff;background:"+(ready?"#2fa84f":"#33404f"));b.disabled=!ready;b.onclick=fn};
+ function draw(){page.textContent="";add("h1","ЗАВДАННЯ");
+  const got=save.daily===day();btn(got?"Щоденну нагороду отримано. Приходь завтра":"Забрати щоденну нагороду: 200 монет",!got,()=>{if(save.daily===day())return;save.daily=day();give("coins",200)});
+  for(const [k,title,goal,r,n] of TASKS){const have=Math.min(goal,val[k]()-base[k]);add("p",title+": "+have+" з "+goal);
+   btn("Забрати "+n+" "+NAME[r],have>=goal,()=>{base[k]=val[k]();give(r,n)})}
+  const t=save.time||0;add("h2","Статистика");
+  for(const x of ["Фраги: "+val.kills(),"Смертельні в голову: "+st.heads,"Матчі: "+st.matches,"Перемоги: "+st.wins,"Час у грі: "+Math.floor(t/3600)+" год "+Math.floor(t/60%60)+" хв"])add("p",x)}
+ $("rail").querySelector("[data-p=tasks]").addEventListener("click",draw);
+ const d0=damage;damage=(b,d,head,by)=>{const alive=b.hp>0;d0(b,d,head,by);if(head&&by===P&&alive&&b.hp<=0&&M.mode!=="aim"){st.heads++;store()}};
+ const f0=finish;finish=text=>{st.matches++;if(text.startsWith("Перемога"))st.wins++;f0(text)};}
 </script>
 </body></html>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
